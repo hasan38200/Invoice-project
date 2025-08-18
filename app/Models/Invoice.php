@@ -10,7 +10,8 @@ class Invoice extends Model
     protected $fillable = [
         'user_id',
         'customer_name',
-        'items'
+        'items',
+        'image'
     ];
 
     protected $casts = [

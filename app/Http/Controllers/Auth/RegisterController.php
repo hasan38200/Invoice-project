@@ -7,42 +7,39 @@ use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeEmail;
 
 class RegisterController extends Controller
 {
     use RegistersUsers;
 
-    protected $redirectTo = '/invoices'; 
-
-    public function __construct()
-    {
-        $this->middleware('guest');
-    }
-
+    /**
+     * Get a validator for an incoming registration request.
+     */
     protected function validator(array $data)
     {
         return Validator::make($data, [
-            'name' => ['required', 'string', 'regex:/^[A-Za-z\s]+$/', 'max:255'], 
+            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => [
-                'required',
-                'string',
-                'min:9', 
-                'regex:/^(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).{9,}$/',
-                'confirmed'
-            ],
-        ], [
-            'name.regex' => 'The name field can only contain letters.',
-            'password.regex' => 'Password must be at least 9 chars, include 1 uppercase letter & 1 special character.',
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
     }
 
+    /**
+     * Create a new user instance after a valid registration.
+     */
     protected function create(array $data)
     {
-        return User::create([
+        $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
         ]);
+
+        // Send welcome email
+        Mail::to($user->email)->send(new WelcomeEmail($user));
+
+        return $user;
     }
 }
